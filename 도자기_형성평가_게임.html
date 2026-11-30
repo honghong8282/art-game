@@ -33,22 +33,46 @@
       var(--ink);
     color:var(--baekja);
     font-family:'Noto Sans KR', sans-serif;
-    display:flex;
-    justify-content:center;
-    align-items:flex-start;
-    gap:20px;
-    flex-wrap:wrap;
-    padding:0 12px;
     -webkit-font-smoothing:antialiased;
+  }
+  #layout{
+    display:grid;
+    grid-template-columns:188px minmax(0,1fr) 230px;
+    gap:16px;
+    max-width:1160px;
+    margin:0 auto;
+    padding:20px 16px 40px;
+    min-height:100vh;
+    align-items:start;
   }
   #app{
     width:100%;
-    max-width:560px;
-    min-height:100vh;
-    padding:22px 18px 60px;
+    padding:0 0 40px;
     display:flex;
     flex-direction:column;
-    gap:18px;
+    gap:16px;
+    min-width:0;
+  }
+  /* ── 왼쪽 사이드바 ── */
+  #sidebar{position:sticky;top:20px;background:linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.015));border:1px solid var(--line);border-radius:20px;padding:16px 12px;box-shadow:var(--shadow);max-height:calc(100vh - 40px);overflow-y:auto;}
+  .sb-player{text-align:center;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:10px;}
+  .sb-name{font-family:'Noto Serif KR',serif;font-weight:700;font-size:13px;color:var(--baekja);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-bottom:6px;}
+  .sb-score-num{font-family:'Noto Serif KR',serif;font-weight:900;font-size:38px;color:var(--gold);line-height:1;}
+  .sb-score-label{font-size:11px;color:#8d8770;margin-top:3px;}
+  .sb-pieces{font-size:16px;margin-top:4px;min-height:18px;}
+  .sb-label{font-size:11px;color:#8d8770;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:6px;padding:0 2px;}
+  .sb-mode-btn{display:flex;align-items:center;gap:8px;width:100%;background:none;border:1px solid transparent;border-radius:10px;padding:9px 10px;margin-bottom:4px;cursor:pointer;color:#c9c2af;font-family:inherit;text-align:left;font-size:12.5px;transition:all .15s;}
+  .sb-mode-btn:hover{background:rgba(92,139,120,.12);border-color:rgba(92,139,120,.35);color:var(--baekja);}
+  .sb-mode-btn.active{background:rgba(92,139,120,.22);border-color:var(--celadon);color:var(--baekja);font-weight:700;}
+  .sb-mode-icon{font-size:15px;flex:0 0 auto;}
+  @media(max-width:860px){
+    #layout{grid-template-columns:1fr;gap:0;padding:0;}
+    #sidebar{position:static;border-radius:0;border-left:none;border-right:none;border-top:none;max-height:none;padding:10px 12px;}
+    .sb-player{display:none;}
+    .sb-label{display:none;}
+    #sbModes{display:flex;overflow-x:auto;gap:6px;padding-bottom:4px;}
+    .sb-mode-btn{flex:0 0 auto;white-space:nowrap;margin-bottom:0;}
+    #leaderboard{position:static!important;width:100%;border-radius:0;}
   }
   h1,h2,h3{font-family:'Noto Serif KR', serif; margin:0;}
   .eyebrow{
@@ -147,7 +171,7 @@
   .name-start:hover{filter:brightness(1.08);}
 
   /* ---------- 실시간 랭킹 사이드바 ---------- */
-  #leaderboard{width:230px;flex:0 0 230px;background:linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.015));border:1px solid var(--line);border-radius:22px;padding:18px 16px;box-shadow:var(--shadow);position:sticky;top:22px;align-self:flex-start;max-height:calc(100vh - 44px);overflow-y:auto;}
+  #leaderboard{background:linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.015));border:1px solid var(--line);border-radius:22px;padding:18px 16px;box-shadow:var(--shadow);position:sticky;top:20px;align-self:flex-start;max-height:calc(100vh - 40px);overflow-y:auto;}
   #leaderboard h3{font-family:'Noto Serif KR',serif;font-size:15px;margin:0 0 4px;color:var(--baekja);}
   #leaderboard .lb-sub{font-size:11px;color:#8d8770;margin:0 0 12px;}
   .rank-item{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:10px;font-size:13px;border:1px solid transparent;margin-bottom:4px;}
@@ -160,7 +184,6 @@
   .rank-score{color:var(--celadon-light);font-weight:700;font-size:12px;}
   .rank-empty{font-size:12px;color:#8d8770;text-align:center;padding:16px 0;line-height:1.8;}
   .rank-me-badge{font-size:10px;background:var(--celadon);color:#fff;border-radius:4px;padding:1px 4px;margin-left:2px;}
-  @media(max-width:860px){#leaderboard{width:100%;max-width:560px;position:static;flex:none;}}
 
   /* ---------- Common game chrome ---------- */
   .game-header{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
@@ -282,14 +305,29 @@
   </div>
 </div>
 
-<div id="app"></div>
+<div id="layout">
+  <!-- 왼쪽: 게임 종류 탭 -->
+  <nav id="sidebar">
+    <div class="sb-player">
+      <div class="sb-name" id="sbName">—</div>
+      <div class="sb-score-num" id="sbScore">0</div>
+      <div class="sb-score-label">총 정답</div>
+      <div class="sb-pieces" id="sbPieces"></div>
+    </div>
+    <div class="sb-label">게임 종류</div>
+    <div id="sbModes"></div>
+  </nav>
 
-<!-- 실시간 랭킹 사이드바 -->
-<div id="leaderboard">
-  <h3>🏆 실시간 랭킹</h3>
-  <p class="lb-sub">이 기기에서 플레이한 기록 · 상위 10명</p>
-  <div id="rankList"><p class="rank-empty">아직 기록이 없어요<br>게임을 시작하면<br>여기에 올라와요!</p></div>
-  <button onclick="if(confirm('모든 기록을 초기화할까요?')){localStorage.removeItem(\'dojagiRank\');renderLeaderboard();}" style="margin-top:14px;width:100%;background:none;border:1px solid var(--line);color:#8d8770;border-radius:8px;padding:7px;font-size:11px;cursor:pointer;font-family:inherit;">기록 초기화</button>
+  <!-- 가운데: 게임 -->
+  <div id="app"></div>
+
+  <!-- 오른쪽: 랭킹 -->
+  <div id="leaderboard">
+    <h3>🏆 실시간 랭킹</h3>
+    <p class="lb-sub">이 기기에서 플레이한 기록 · 상위 10명</p>
+    <div id="rankList"><p class="rank-empty">아직 기록이 없어요<br>게임을 시작하면<br>여기에 올라와요!</p></div>
+    <button onclick="if(confirm('모든 기록을 초기화할까요?')){localStorage.removeItem('dojagiRank');renderLeaderboard();}" style="margin-top:14px;width:100%;background:none;border:1px solid var(--line);color:#8d8770;border-radius:8px;padding:7px;font-size:11px;cursor:pointer;font-family:inherit;">기록 초기화</button>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -389,6 +427,39 @@ let totalCorrect = 0;
 let completedPieces = 0;
 let playerName = '';
 
+/* ── 사이드바 ── */
+const MODES = [
+  {id:'quiz',   icon:'⚡', name:'스피드 퀴즈',       fn:()=>startQuiz()},
+  {id:'match',  icon:'🎴', name:'분청사기 짝맞추기',  fn:()=>startMatch()},
+  {id:'baekja', icon:'🤍', name:'백자 종류 짝맞추기', fn:()=>startMatchBaekja()},
+  {id:'order',  icon:'🔢', name:'순서 배열 챌린지',   fn:()=>startOrder()},
+  {id:'fill',   icon:'✍️', name:'용어 빈칸 챌린지',  fn:()=>startFill()},
+];
+let activeMode = '';
+
+function renderSidebar(){
+  const el = document.getElementById('sbModes');
+  if(!el) return;
+  el.innerHTML = MODES.map(m=>`
+    <button class="sb-mode-btn ${activeMode===m.id?'active':''}" onclick="selectMode('${m.id}')">
+      <span class="sb-mode-icon">${m.icon}</span><span>${m.name}</span>
+    </button>`).join('');
+  updateSidebarScore();
+}
+
+function selectMode(id){
+  activeMode = id;
+  renderSidebar();
+  const m = MODES.find(m=>m.id===id);
+  if(m) m.fn();
+}
+
+function updateSidebarScore(){
+  const sn = document.getElementById('sbName'); if(sn) sn.textContent = playerName||'—';
+  const ss = document.getElementById('sbScore'); if(ss) ss.textContent = totalCorrect;
+  const sp = document.getElementById('sbPieces'); if(sp) sp.textContent = completedPieces ? '🏺'.repeat(Math.min(completedPieces,5))+(completedPieces>5?` +${completedPieces-5}`:'') : '';
+}
+
 function saveScore(){
   if(!playerName) return;
   try{
@@ -428,6 +499,7 @@ function startWithName(){
   if(!v){ document.getElementById('nameInput').focus(); return; }
   playerName = v;
   document.getElementById('nameModal').setAttribute('hidden','');
+  renderSidebar();
   renderLeaderboard();
   renderHome();
 }
@@ -451,6 +523,7 @@ function addCorrect(n){
   }
   renderKilnGauge();
   saveScore();
+  updateSidebarScore();
 }
 
 /* =========================================================
@@ -542,49 +615,21 @@ function renderSummary(opts){
    홈 화면
 ========================================================= */
 function renderHome(){
+  activeMode = '';
+  renderSidebar();
   const html = `
   <div class="card hero">
     <div class="eyebrow">FORMATIVE ASSESSMENT · 미술 1학년</div>
     <h1>도자기,<br><em>다시 빚다</em></h1>
-    <p>청자 · 분청사기 · 백자 — 배운 내용을 5가지 방식으로 확인해봐요.<br>정답을 맞힐 때마다 가마 속 도자기가 빚어집니다.</p>
-    <p style="margin-top:4px;color:var(--celadon-light);font-size:13px;">👤 ${playerName} 님, 화이팅!</p>
+    <p>청자 · 분청사기 · 백자 — 왼쪽에서 게임 종류를 골라보세요.<br>정답을 맞힐 때마다 가마 속 도자기가 빚어집니다.</p>
+    <p style="margin-top:6px;color:var(--celadon-light);font-size:13px;">👤 ${playerName} 님, 화이팅!</p>
   </div>
   <div class="mode-grid">
-    <div class="mode-card m-quiz" onclick="startQuiz()">
-      <div class="mode-icon">⚡</div>
-      <div class="txt">
-        <div class="name">스피드 퀴즈</div>
-        <div class="desc">19문제 객관식 · 문제당 20초, 시간 안에 정답을 골라보세요.</div>
-      </div>
-    </div>
-    <div class="mode-card m-match" onclick="startMatch()">
-      <div class="mode-icon">🎴</div>
-      <div class="txt">
-        <div class="name">분청사기 기법 짝맞추기</div>
-        <div class="desc">기법 이름과 특징 카드를 뒤집어 짝을 찾는 기억력 게임.</div>
-      </div>
-    </div>
-    <div class="mode-card m-baekja" onclick="startMatchBaekja()">
-      <div class="mode-icon">🤍</div>
-      <div class="txt">
-        <div class="name">백자 종류 짝맞추기</div>
-        <div class="desc">청화·철화·진사·무문·달항아리 — 백자 종류와 특징을 짝지어보세요.</div>
-      </div>
-    </div>
-    <div class="mode-card m-order" onclick="startOrder()">
-      <div class="mode-icon">🔢</div>
-      <div class="txt">
-        <div class="name">순서 배열 챌린지</div>
-        <div class="desc">상감기법의 단계와 도자기 시대 순서를 올바르게 나열해보세요.</div>
-      </div>
-    </div>
-    <div class="mode-card m-fill" onclick="startFill()">
-      <div class="mode-icon">✍️</div>
-      <div class="txt">
-        <div class="name">용어 빈칸 챌린지</div>
-        <div class="desc">설명을 읽고 알맞은 미술 용어를 직접 입력해보세요.</div>
-      </div>
-    </div>
+    ${MODES.map(m=>`
+    <div class="mode-card" onclick="selectMode('${m.id}')" style="cursor:pointer;">
+      <div class="mode-icon" style="background:rgba(92,139,120,.18);font-size:22px;">${m.icon}</div>
+      <div class="txt"><div class="name">${m.name}</div></div>
+    </div>`).join('')}
   </div>
   <div id="gameArea"></div>
   `;
