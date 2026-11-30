@@ -158,6 +158,22 @@
   .m-fill .mode-icon{ background:linear-gradient(145deg,#8f97a8,#565d6b); }
   .m-baekja .mode-icon{ background:linear-gradient(145deg,#ede8da,#b8b0a0); color:#3a3428; }
 
+  /* ---------- 랜딩 화면 ---------- */
+  #landingOverlay{position:fixed;inset:0;background:radial-gradient(900px 600px at 50% 30%,#2a2820 0%,var(--ink) 70%);display:flex;align-items:center;justify-content:center;z-index:500;padding:20px;}
+  #landingOverlay[hidden]{display:none}
+  .landing-inner{text-align:center;max-width:520px;}
+  .landing-deco{font-size:80px;margin-bottom:16px;filter:drop-shadow(0 0 32px rgba(209,169,78,.5));animation:floatUp 3s ease-in-out infinite;}
+  @keyframes floatUp{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+  .landing-inner .eyebrow{margin-bottom:14px;}
+  .landing-h1{font-family:'Noto Serif KR',serif;font-size:clamp(34px,6vw,52px);font-weight:900;color:var(--baekja);line-height:1.25;margin:0 0 16px;}
+  .landing-h1 em{font-style:normal;color:var(--celadon-glow);}
+  .landing-p{color:#c9c2af;font-size:15px;line-height:1.75;margin:0 0 28px;}
+  .landing-tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:36px;}
+  .landing-tag{background:rgba(255,255,255,0.06);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;color:#c9c2af;}
+  .landing-btn{background:linear-gradient(135deg,var(--celadon),#3d6353);color:#fff;border:none;padding:16px 44px;border-radius:999px;font-size:17px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 8px 28px rgba(92,139,120,.4);transition:filter .2s,transform .15s;}
+  .landing-btn:hover{filter:brightness(1.1);transform:translateY(-2px);}
+  .landing-btn:active{transform:translateY(0);}
+
   /* ---------- 이름 입력 모달 ---------- */
   .name-overlay{position:fixed;inset:0;background:rgba(10,8,5,.85);display:flex;align-items:center;justify-content:center;z-index:300;padding:16px;}
   .name-overlay[hidden]{display:none}
@@ -294,8 +310,26 @@
 </head>
 <body>
 
+<!-- 랜딩 화면 -->
+<div id="landingOverlay">
+  <div class="landing-inner">
+    <div class="landing-deco">🏺</div>
+    <div class="eyebrow">FORMATIVE ASSESSMENT · 미술 1학년</div>
+    <h1 class="landing-h1">도자기,<br><em>다시 빚다</em></h1>
+    <p class="landing-p">청자 · 분청사기 · 백자<br>배운 내용을 5가지 방식으로 확인해봐요.<br>정답을 맞힐 때마다 가마 속 도자기가 완성됩니다.</p>
+    <div class="landing-tags">
+      <span class="landing-tag">⚡ 스피드 퀴즈</span>
+      <span class="landing-tag">🎴 분청사기 짝맞추기</span>
+      <span class="landing-tag">🤍 백자 종류 짝맞추기</span>
+      <span class="landing-tag">🔢 순서 배열</span>
+      <span class="landing-tag">✍️ 용어 빈칸</span>
+    </div>
+    <button class="landing-btn" onclick="hideLanding()">게임 시작하기 →</button>
+  </div>
+</div>
+
 <!-- 이름 입력 모달 -->
-<div id="nameModal" class="name-overlay">
+<div id="nameModal" class="name-overlay" hidden>
   <div class="name-box">
     <div class="eyebrow">시작 전 필수</div>
     <h2>이름을 입력해주세요</h2>
@@ -493,6 +527,11 @@ function renderLeaderboard(){
         <span class="rank-score">${s.score}점</span>
       </div>`).join('');
   }catch(e){}
+}
+
+function hideLanding(){
+  document.getElementById('landingOverlay').setAttribute('hidden','');
+  showNameModal();
 }
 
 function showNameModal(){
@@ -942,7 +981,6 @@ function nextFill(){
    시작
 ========================================================= */
 renderLeaderboard();
-showNameModal();
 document.getElementById('nameInput').addEventListener('keydown', e=>{ if(e.key==='Enter') startWithName(); });
 
 /* ── HTML 다운받기 버튼 ── */
