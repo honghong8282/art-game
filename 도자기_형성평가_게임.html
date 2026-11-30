@@ -447,9 +447,15 @@ function renderSidebar(){
   updateSidebarScore();
 }
 
+function prepGameArea(){
+  document.getElementById('app').innerHTML = topbarHTML() + '<div id="gameArea"></div>';
+  renderKilnGauge();
+}
+
 function selectMode(id){
   activeMode = id;
   renderSidebar();
+  prepGameArea();
   const m = MODES.find(m=>m.id===id);
   if(m) m.fn();
 }
