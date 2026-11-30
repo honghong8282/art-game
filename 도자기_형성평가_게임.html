@@ -35,6 +35,10 @@
     font-family:'Noto Sans KR', sans-serif;
     display:flex;
     justify-content:center;
+    align-items:flex-start;
+    gap:20px;
+    flex-wrap:wrap;
+    padding:0 12px;
     -webkit-font-smoothing:antialiased;
   }
   #app{
@@ -128,6 +132,35 @@
   .m-match .mode-icon{ background:linear-gradient(145deg,#c9a24b,#8f6f2c); }
   .m-order .mode-icon{ background:linear-gradient(145deg,#a9714a,#78502f); }
   .m-fill .mode-icon{ background:linear-gradient(145deg,#8f97a8,#565d6b); }
+  .m-baekja .mode-icon{ background:linear-gradient(145deg,#ede8da,#b8b0a0); color:#3a3428; }
+
+  /* ---------- 이름 입력 모달 ---------- */
+  .name-overlay{position:fixed;inset:0;background:rgba(10,8,5,.85);display:flex;align-items:center;justify-content:center;z-index:300;padding:16px;}
+  .name-overlay[hidden]{display:none}
+  .name-box{background:linear-gradient(180deg,rgba(255,255,255,0.055),rgba(255,255,255,0.025));border:1px solid var(--line);border-radius:28px;padding:36px 28px;width:min(380px,100%);box-shadow:0 20px 60px rgba(0,0,0,.55);text-align:center;}
+  .name-box .eyebrow{margin-bottom:8px;}
+  .name-box h2{font-size:22px;font-weight:900;color:var(--baekja);margin:0 0 8px;}
+  .name-box p{font-size:13px;color:#c9c2af;margin:0 0 20px;line-height:1.6;}
+  .name-input{width:100%;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,0.07);border:1px solid var(--line);color:var(--baekja);font-size:16px;font-family:inherit;text-align:center;}
+  .name-input:focus{outline:none;border-color:var(--celadon-light);}
+  .name-start{margin-top:14px;width:100%;padding:15px;border-radius:14px;border:none;background:linear-gradient(135deg,var(--celadon),#3d6353);color:#fff;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit;}
+  .name-start:hover{filter:brightness(1.08);}
+
+  /* ---------- 실시간 랭킹 사이드바 ---------- */
+  #leaderboard{width:230px;flex:0 0 230px;background:linear-gradient(180deg,rgba(255,255,255,0.045),rgba(255,255,255,0.015));border:1px solid var(--line);border-radius:22px;padding:18px 16px;box-shadow:var(--shadow);position:sticky;top:22px;align-self:flex-start;max-height:calc(100vh - 44px);overflow-y:auto;}
+  #leaderboard h3{font-family:'Noto Serif KR',serif;font-size:15px;margin:0 0 4px;color:var(--baekja);}
+  #leaderboard .lb-sub{font-size:11px;color:#8d8770;margin:0 0 12px;}
+  .rank-item{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:10px;font-size:13px;border:1px solid transparent;margin-bottom:4px;}
+  .rank-item:first-child{background:rgba(209,169,78,.18);border-color:rgba(209,169,78,.4);}
+  .rank-item:nth-child(2){background:rgba(170,170,170,.10);}
+  .rank-item:nth-child(3){background:rgba(169,113,74,.10);}
+  .rank-me{border-color:var(--celadon)!important;background:rgba(92,139,120,.18)!important;}
+  .rank-num{font-family:'Noto Serif KR',serif;font-weight:900;color:var(--gold);font-size:13px;width:20px;flex:0 0 20px;text-align:center;}
+  .rank-name{flex:1;color:var(--baekja);font-weight:500;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+  .rank-score{color:var(--celadon-light);font-weight:700;font-size:12px;}
+  .rank-empty{font-size:12px;color:#8d8770;text-align:center;padding:16px 0;line-height:1.8;}
+  .rank-me-badge{font-size:10px;background:var(--celadon);color:#fff;border-radius:4px;padding:1px 4px;margin-left:2px;}
+  @media(max-width:860px){#leaderboard{width:100%;max-width:560px;position:static;flex:none;}}
 
   /* ---------- Common game chrome ---------- */
   .game-header{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
@@ -237,7 +270,28 @@
 </style>
 </head>
 <body>
+
+<!-- 이름 입력 모달 -->
+<div id="nameModal" class="name-overlay">
+  <div class="name-box">
+    <div class="eyebrow">시작 전 필수</div>
+    <h2>이름을 입력해주세요</h2>
+    <p>정답을 맞힐 때마다 오른쪽 랭킹에 실시간으로 반영됩니다.<br>같은 이름으로 다시 하면 최고 점수가 유지돼요.</p>
+    <input class="name-input" id="nameInput" type="text" placeholder="예: 1반 김OO" maxlength="20" autocomplete="off">
+    <button class="name-start" onclick="startWithName()">🏺 게임 시작</button>
+  </div>
+</div>
+
 <div id="app"></div>
+
+<!-- 실시간 랭킹 사이드바 -->
+<div id="leaderboard">
+  <h3>🏆 실시간 랭킹</h3>
+  <p class="lb-sub">이 기기에서 플레이한 기록 · 상위 10명</p>
+  <div id="rankList"><p class="rank-empty">아직 기록이 없어요<br>게임을 시작하면<br>여기에 올라와요!</p></div>
+  <button onclick="if(confirm('모든 기록을 초기화할까요?')){localStorage.removeItem(\'dojagiRank\');renderLeaderboard();}" style="margin-top:14px;width:100%;background:none;border:1px solid var(--line);color:#8d8770;border-radius:8px;padding:7px;font-size:11px;cursor:pointer;font-family:inherit;">기록 초기화</button>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -272,7 +326,17 @@ const QUIZ = [
   {q:"'자유분방함, 소박함, 역동성'이 핵심 키워드로 꼽히는 도자기는?", opts:["청자","분청사기","백자","고려백자"], a:1,
    fb:"분청사기는 엄격한 규범이 사라진 틈에서 등장한 자유로운 미감을 지녔어요."},
   {q:"상감기법과 조화기법의 결정적인 차이는?", opts:["색을 바르는가 여부","다른 색 흙으로 채우는가 여부","가마의 온도","사용 지역"], a:1,
-   fb:"상감은 파낸 자리에 다른 색 흙을 채워 넣지만, 조화는 백토 층만 긁어내 아래 흙을 드러냅니다."}
+   fb:"상감은 파낸 자리에 다른 색 흙을 채워 넣지만, 조화는 백토 층만 긁어내 아래 흙을 드러냅니다."},
+  {q:"청화백자에 사용하는 안료의 원료는?", opts:["코발트(청화)","철분","구리","납"], a:0,
+   fb:"청화백자는 코발트 성분의 안료(청화, 靑花)로 그림을 그려 청색 문양이 나타납니다."},
+  {q:"달항아리를 만드는 데 사용하는 성형 기법은?", opts:["코일링","핀칭","접합기법","조화기법"], a:2,
+   fb:"달항아리는 위아래를 따로 물레로 성형한 뒤 이어 붙이는 접합기법으로 만들어집니다. 이음새의 비대칭이 특징이에요."},
+  {q:"조선 백자의 미적 이념과 가장 가까운 것은?", opts:["화려함과 사치","성리학적 검소함과 절제","불교의 화려한 장엄","민간의 해학과 자유"], a:1,
+   fb:"백자는 성리학의 '검소함이 곧 덕'이라는 이념과 맞닿아 흰색·무문으로 절제미를 나타냅니다."},
+  {q:"구리 안료를 써 소성 과정에서 붉은색이 나타나는 백자의 종류는?", opts:["철화백자","청화백자","진사백자","분청사기"], a:2,
+   fb:"진사백자는 구리 안료(진사, 辰砂)를 써 고온 소성 과정에서 붉은색으로 발색합니다."},
+  {q:"백자 가운데 철분 안료로 갈색·흑색 그림을 그린 것은?", opts:["청화백자","진사백자","무문백자","철화백자"], a:3,
+   fb:"철화백자는 철분 안료로 갈색 또는 흑색 그림을 그려 소박한 멋을 냅니다."}
 ];
 
 const MATCH_PAIRS = [
@@ -284,10 +348,20 @@ const MATCH_PAIRS = [
   {term:"철화", clue:"붓과 철분 안료로 그리기"}
 ];
 
+const MATCH_PAIRS_BAEKJA = [
+  {term:"청화백자", clue:"코발트 안료로 청색 그림 그리기"},
+  {term:"철화백자", clue:"철분 안료로 갈색·흑색 그림 그리기"},
+  {term:"진사백자", clue:"구리 안료로 붉은 그림 그리기"},
+  {term:"무문백자", clue:"무늬 없이 순백색과 형태만"},
+  {term:"달항아리", clue:"위아래 접합, 보름달처럼 둥근"},
+  {term:"관요", clue:"국가가 관리한 경기도 광주 공방"}
+];
+
 const ORDER_ROUNDS = [
   {title:"청자 상감기법, 올바른 순서로 배열하세요.", steps:["파내기(음각)","채워 넣기","깎고 굽기"]},
   {title:"세 도자기를 시대 순서대로 배열하세요.", steps:["청자 (고려)","분청사기 (조선 전기)","백자 (조선 후기)"]},
-  {title:"편병처럼 큰 백자를 만드는 접합 과정을 순서대로 배열하세요.", steps:["윗부분과 아랫부분 따로 성형","가운데를 이어 붙이기","가마에서 구워 완성"]}
+  {title:"편병처럼 큰 백자를 만드는 접합 과정을 순서대로 배열하세요.", steps:["윗부분과 아랫부분 따로 성형","가운데를 이어 붙이기","가마에서 구워 완성"]},
+  {title:"청화백자 제작 과정을 순서대로 배열하세요.", steps:["흙 성형 (물레 또는 접합)","청화 안료로 그림 그리기","유약 바른 뒤 가마에서 굽기"]}
 ];
 
 const FILL_TERMS = [
@@ -300,15 +374,63 @@ const FILL_TERMS = [
   {clue:"위아래를 따로 만들어 이어 붙이는 백자의 성형 기법", ans:["접합기법","접합"]},
   {clue:"흙을 길게 말아 쌓아 올리는 성형 기법", ans:["코일링"]},
   {clue:"국가가 철저히 관리한 경기도 광주의 최고급 백자 공방", ans:["관요"]},
-  {clue:"돼지털 붓으로 거칠게 발라 역동적인 자국을 남기는 분청사기 기법", ans:["귀얄"]}
+  {clue:"돼지털 붓으로 거칠게 발라 역동적인 자국을 남기는 분청사기 기법", ans:["귀얄"]},
+  {clue:"코발트 안료로 청색 그림을 그린 백자의 종류", ans:["청화백자","청화"]},
+  {clue:"구리 안료를 써 붉은 그림을 표현한 백자의 종류", ans:["진사백자","진사"]},
+  {clue:"철분 안료로 갈색·흑색 그림을 그린 백자의 종류", ans:["철화백자","철화"]},
+  {clue:"보름달처럼 둥글고 넉넉한 형태의 조선 백자 대표작", ans:["달항아리"]}
 ];
 
 /* =========================================================
-   전역 상태 — 가마 게이지
+   전역 상태 — 플레이어 · 가마 게이지 · 랭킹
 ========================================================= */
 const GAUGE_MAX = 10;
 let totalCorrect = 0;
 let completedPieces = 0;
+let playerName = '';
+
+function saveScore(){
+  if(!playerName) return;
+  try{
+    const all = JSON.parse(localStorage.getItem('dojagiRank')||'{}');
+    if(!all[playerName] || all[playerName] < totalCorrect){
+      all[playerName] = totalCorrect;
+      localStorage.setItem('dojagiRank', JSON.stringify(all));
+    }
+    renderLeaderboard();
+  }catch(e){}
+}
+
+function renderLeaderboard(){
+  const el = document.getElementById('rankList');
+  if(!el) return;
+  try{
+    const all = JSON.parse(localStorage.getItem('dojagiRank')||'{}');
+    const list = Object.entries(all).map(([n,s])=>({name:n,score:s})).sort((a,b)=>b.score-a.score).slice(0,10);
+    if(!list.length){ el.innerHTML='<p class="rank-empty">아직 기록이 없어요<br>게임을 완료하면<br>여기에 올라와요!</p>'; return; }
+    const medals=['🥇','🥈','🥉'];
+    el.innerHTML = list.map((s,i)=>`
+      <div class="rank-item ${s.name===playerName?'rank-me':''}">
+        <span class="rank-num">${medals[i]||i+1}</span>
+        <span class="rank-name">${s.name}${s.name===playerName?'<span class="rank-me-badge">나</span>':''}</span>
+        <span class="rank-score">${s.score}점</span>
+      </div>`).join('');
+  }catch(e){}
+}
+
+function showNameModal(){
+  document.getElementById('nameModal').removeAttribute('hidden');
+  setTimeout(()=>{ const el=document.getElementById('nameInput'); if(el) el.focus(); },150);
+}
+
+function startWithName(){
+  const v = (document.getElementById('nameInput').value||'').trim();
+  if(!v){ document.getElementById('nameInput').focus(); return; }
+  playerName = v;
+  document.getElementById('nameModal').setAttribute('hidden','');
+  renderLeaderboard();
+  renderHome();
+}
 
 function shuffle(arr){ const a=[...arr]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
 
@@ -328,6 +450,7 @@ function addCorrect(n){
     showToast("🏺 도자기 한 점 완성! (" + completedPieces + "개째)");
   }
   renderKilnGauge();
+  saveScore();
 }
 
 /* =========================================================
@@ -372,10 +495,13 @@ function topbarHTML(){
   <div class="topbar">
     <div class="kiln-wrap" id="kilnGaugeHolder"></div>
     <div class="meta">
-      <div class="title">나의 가마</div>
+      <div class="title">나의 가마 · ${playerName}</div>
       <div class="sub">정답 ${GAUGE_MAX}개마다 도자기 한 점 완성 · 총 정답 ${totalCorrect}개</div>
     </div>
-    <div class="gallery" id="galleryHolder"></div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+      <div class="gallery" id="galleryHolder"></div>
+      <button id="siteDlBtn" style="background:none;border:1px solid var(--line);color:#a89f85;padding:4px 10px;border-radius:999px;font-size:11px;cursor:pointer;font-family:inherit;white-space:nowrap;">⬇ HTML</button>
+    </div>
   </div>`;
 }
 
@@ -420,14 +546,15 @@ function renderHome(){
   <div class="card hero">
     <div class="eyebrow">FORMATIVE ASSESSMENT · 미술 1학년</div>
     <h1>도자기,<br><em>다시 빚다</em></h1>
-    <p>청자 · 분청사기 · 백자 — 배운 내용을 4가지 방식으로 확인해봐요.<br>정답을 맞힐 때마다 가마 속 도자기가 빚어집니다.</p>
+    <p>청자 · 분청사기 · 백자 — 배운 내용을 5가지 방식으로 확인해봐요.<br>정답을 맞힐 때마다 가마 속 도자기가 빚어집니다.</p>
+    <p style="margin-top:4px;color:var(--celadon-light);font-size:13px;">👤 ${playerName} 님, 화이팅!</p>
   </div>
   <div class="mode-grid">
     <div class="mode-card m-quiz" onclick="startQuiz()">
       <div class="mode-icon">⚡</div>
       <div class="txt">
         <div class="name">스피드 퀴즈</div>
-        <div class="desc">14문제 객관식 · 문제당 20초, 시간 안에 정답을 골라보세요.</div>
+        <div class="desc">19문제 객관식 · 문제당 20초, 시간 안에 정답을 골라보세요.</div>
       </div>
     </div>
     <div class="mode-card m-match" onclick="startMatch()">
@@ -435,6 +562,13 @@ function renderHome(){
       <div class="txt">
         <div class="name">분청사기 기법 짝맞추기</div>
         <div class="desc">기법 이름과 특징 카드를 뒤집어 짝을 찾는 기억력 게임.</div>
+      </div>
+    </div>
+    <div class="mode-card m-baekja" onclick="startMatchBaekja()">
+      <div class="mode-icon">🤍</div>
+      <div class="txt">
+        <div class="name">백자 종류 짝맞추기</div>
+        <div class="desc">청화·철화·진사·무문·달항아리 — 백자 종류와 특징을 짝지어보세요.</div>
       </div>
     </div>
     <div class="mode-card m-order" onclick="startOrder()">
@@ -530,25 +664,32 @@ function nextQuiz(){
 ========================================================= */
 let matchState = {};
 function startMatch(){
+  _initMatch(MATCH_PAIRS, '분청사기 기법 짝맞추기', '🎴', '🏺', startMatch);
+}
+function startMatchBaekja(){
+  _initMatch(MATCH_PAIRS_BAEKJA, '백자 종류 짝맞추기', '🤍', '🏺', startMatchBaekja);
+}
+function _initMatch(pairs, title, icon, frontIcon, retryFn){
   const cards = [];
-  MATCH_PAIRS.forEach((p,idx)=>{
+  pairs.forEach((p,idx)=>{
     cards.push({key:idx, type:'term', label:p.term});
     cards.push({key:idx, type:'clue', label:p.clue});
   });
-  matchState = { cards: shuffle(cards), flipped: [], matchedCount:0, locked:false, moves:0 };
+  matchState = { cards:shuffle(cards), flipped:[], matchedCount:0, locked:false, moves:0,
+    maxPairs:pairs.length, title, icon, frontIcon, retryFn };
   renderMatch();
 }
 function renderMatch(){
   const container = document.getElementById('gameArea');
   container.innerHTML = `
   <div class="card">
-    ${gameHeader('🎴 분청사기 기법 짝맞추기', matchState.matchedCount+' / '+MATCH_PAIRS.length+' 짝')}
-    <p style="font-size:12.5px;color:#c9c2af;margin:6px 0 0;">카드 두 장을 뒤집어 기법 이름과 특징을 짝지어보세요.</p>
+    ${gameHeader(matchState.icon+' '+matchState.title, matchState.matchedCount+' / '+matchState.maxPairs+' 짝')}
+    <p style="font-size:12.5px;color:#c9c2af;margin:6px 0 0;">카드 두 장을 뒤집어 짝지어보세요.</p>
     <div class="match-grid" id="matchGrid">
       ${matchState.cards.map((c,i)=>`
         <div class="flip-card" id="mc-${i}" onclick="flipCard(${i})">
           <div class="flip-inner">
-            <div class="flip-face flip-front">🏺</div>
+            <div class="flip-face flip-front">${matchState.frontIcon}</div>
             <div class="flip-face flip-back">${c.label}</div>
           </div>
         </div>
@@ -559,7 +700,6 @@ function renderMatch(){
 }
 function flipCard(i){
   if(matchState.locked) return;
-  const c = matchState.cards[i];
   const el = document.getElementById('mc-'+i);
   if(el.classList.contains('flipped') || el.classList.contains('matched')) return;
   if(matchState.flipped.length===2) return;
@@ -580,14 +720,14 @@ function flipCard(i){
         matchState.matchedCount++;
         addCorrect(1);
         const pill = document.querySelector('.progress-pill');
-        if(pill) pill.textContent = matchState.matchedCount+' / '+MATCH_PAIRS.length+' 짝';
-        if(matchState.matchedCount === MATCH_PAIRS.length){
+        if(pill) pill.textContent = matchState.matchedCount+' / '+matchState.maxPairs+' 짝';
+        if(matchState.matchedCount === matchState.maxPairs){
           renderSummary({
-            title:'카드 짝맞추기 완료!',
-            correct: MATCH_PAIRS.length,
-            total: MATCH_PAIRS.length,
+            title: matchState.title+' 완료!',
+            correct: matchState.maxPairs,
+            total: matchState.maxPairs,
             extra: '총 시도 횟수: '+matchState.moves+'번',
-            onRetry: startMatch
+            onRetry: matchState.retryFn
           });
         }
       } else {
@@ -750,7 +890,21 @@ function nextFill(){
 /* =========================================================
    시작
 ========================================================= */
-renderHome();
+renderLeaderboard();
+showNameModal();
+document.getElementById('nameInput').addEventListener('keydown', e=>{ if(e.key==='Enter') startWithName(); });
+
+/* ── HTML 다운받기 버튼 ── */
+document.addEventListener('click', e=>{
+  if(e.target && e.target.id==='siteDlBtn'){
+    const blob = new Blob([document.documentElement.outerHTML], {type:'text/html;charset=utf-8'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '도자기_형성평가_게임.html';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+});
 </script>
 </body>
 </html>
